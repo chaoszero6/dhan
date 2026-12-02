@@ -116,3 +116,7 @@ Small-savings rates change every quarter. Defaults live in `src/engine/rates.ts`
 ## Disclaimer
 
 Dhan gives educational, rule-based guidance from the numbers you enter. It is not SEBI-registered investment advice and doesn't recommend specific funds or stocks.
+
+## License
+
+[MIT](LICENSE). Third-party models (Gemini Nano, Gemma) and libraries keep their own licences.

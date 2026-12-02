@@ -1,0 +1,7 @@
+{
+  "name": "spend-capture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dhan: on-device bank SMS / payment notification capture + LiteRT classifier (Android only)",
+  "main": "index.ts"
+}

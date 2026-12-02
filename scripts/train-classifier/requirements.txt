@@ -1,0 +1,4 @@
+tensorflow==2.19.*
+numpy
+# optional: profile / pre-compile for Snapdragon NPUs
+# qai-hub

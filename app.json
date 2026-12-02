@@ -1,26 +1,34 @@
 {
   "expo": {
-    "name": "finance-calculator-tmp",
-    "slug": "finance-calculator-tmp",
+    "name": "Dhan",
+    "slug": "dhan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "financecalculatortmp",
+    "scheme": "dhan",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "app.dhan.finance",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Unlock Dhan and your document vault with Face ID.",
+        "NSCameraUsageDescription": "Photograph documents to store them in your encrypted vault.",
+        "NSPhotoLibraryUsageDescription": "Pick document photos to store them in your encrypted vault."
+      }
     },
     "android": {
+      "package": "app.dhan.finance",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -32,10 +40,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-sqlite",
+      ["expo-secure-store", { "faceIDPermission": "Unlock Dhan and your document vault with Face ID." }],
+      ["expo-local-authentication", { "faceIDPermission": "Unlock Dhan and your document vault with Face ID." }],
+      "expo-sharing",
+      "expo-background-task",
+      "expo-web-browser",
+      ["expo-image-picker", { "photosPermission": "Pick document photos to store them in your encrypted vault.", "cameraPermission": "Photograph documents to store them in your encrypted vault." }],
+      ["expo-notifications", { "color": "#257DE0" }],
+      "./modules/spend-capture/app.plugin.js"
     ],
     "experiments": {
-      "typedRoutes": true,
+      "typedRoutes": false,
       "reactCompiler": true
     }
   }

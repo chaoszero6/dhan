@@ -41,3 +41,14 @@ example
 # generated native folders
 /ios
 /android
+
+# signing & local build artefacts
+*.keystore
+signing.properties
+*.apk
+*.aab
+
+# classifier training
+scripts/train-classifier/.venv/
+scripts/train-classifier/out/
+scripts/train-classifier/data/

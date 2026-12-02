@@ -1,0 +1,37 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.dhan'
+version = '1.0.0'
+
+android {
+  namespace "app.dhan.spendcapture"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+  // Keep .tflite assets uncompressed so LiteRT can memory-map them.
+  androidResources {
+    noCompress 'tflite', 'litertlm'
+  }
+}
+
+dependencies {
+  implementation "androidx.core:core-ktx:1.17.0"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
+
+  // Tier A: category classifier. CompiledModel picks NPU → GPU → CPU at runtime.
+  // NPU on Snapdragon (Qualcomm QNN HTP) and Dimensity (MediaTek NeuroPilot) uses on-device (JIT)
+  // compilation of the bundled .tflite — vendor runtimes are delivered by the LiteRT NPU packages.
+  implementation "com.google.ai.edge.litert:litert:2.3.0"
+  implementation "com.google.ai.edge.litert:litert-gpu:2.3.0"
+
+  // Tier B (optional): on-device LLM for messages the rules cannot parse.
+  //  - Gemini Nano through AICore (Pixel 9+, Galaxy S25+ …). Beta API.
+  implementation "com.google.mlkit:genai-prompt:1.0.0-beta4"
+  //  - Gemma via LiteRT-LM when Nano is unavailable (model downloaded on demand).
+  implementation "com.google.ai.edge.litertlm:litertlm-android:latest.release"
+}

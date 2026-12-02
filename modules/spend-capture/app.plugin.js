@@ -1,8 +1,12 @@
 /**
  * Config plugin for the spend-capture module.
  * The library manifest already declares the SMS receiver, notification listener and permissions (merged at build).
- * Set CAPTURE_SMS=false when building for the Play Store: SMS permissions and the receiver are stripped
- * (notification capture + CSV import keep working).
+ * Build-time switches (env vars, read at prebuild):
+ *  - CAPTURE_SMS=false: strips the SMS permissions and receiver (Play Store builds; Google restricts SMS access).
+ *  - CAPTURE_NOTIFICATIONS=false: strips the payment-notification listener.
+ * Both false gives a build with no auto-capture. That build installs from a browser or file manager in India
+ * without Play Protect's "App blocked to protect your device", which targets SMS + notification-listener apps.
+ * The app reads what's present at runtime (SpendCapture.smsCaptureAvailable / notificationCaptureAvailable).
  */
 const { withAndroidManifest, withGradleProperties, AndroidConfig } = require('expo/config-plugins');
 
@@ -28,6 +32,11 @@ module.exports = function withSpendCapture(config) {
       const app = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);
       app.receiver = app.receiver || [];
       app.receiver.push({ $: { 'android:name': 'app.dhan.spendcapture.SmsReceiver', 'tools:node': 'remove' } });
+    }
+    if (process.env.CAPTURE_NOTIFICATIONS === 'false') {
+      const app = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);
+      app.service = app.service || [];
+      app.service.push({ $: { 'android:name': 'app.dhan.spendcapture.PaymentNotificationListener', 'tools:node': 'remove' } });
     }
     return cfg;
   });

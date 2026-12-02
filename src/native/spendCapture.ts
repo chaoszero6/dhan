@@ -25,6 +25,10 @@ export interface ClassifyResult {
 }
 
 interface SpendCaptureNative {
+  /** false when the build was made with CAPTURE_SMS=false */
+  readonly smsCaptureAvailable?: boolean;
+  /** false when the build was made with CAPTURE_NOTIFICATIONS=false */
+  readonly notificationCaptureAvailable?: boolean;
   hasSmsPermission(): Promise<boolean>;
   requestSmsPermission(): Promise<boolean>;
   isNotificationAccessGranted(): Promise<boolean>;
@@ -50,6 +54,20 @@ export function spendCapture(): SpendCaptureNative | null {
   return mod;
 }
 
+/** Capture sources compiled into this build. Both false on iOS, web, Expo Go and the no-capture APK. */
+export function captureSources(): { sms: boolean; notifications: boolean } {
+  const m = spendCapture();
+  if (!m) return { sms: false, notifications: false };
+  return { sms: m.smsCaptureAvailable !== false, notifications: m.notificationCaptureAvailable !== false };
+}
+
+/** True when at least one auto-capture source is available. */
 export function captureSupported(): boolean {
-  return spendCapture() !== null;
+  const s = captureSources();
+  return s.sms || s.notifications;
+}
+
+/** Android app built without any capture source (so Play Protect allows sideloading). */
+export function captureDisabledInBuild(): boolean {
+  return spendCapture() !== null && !captureSupported();
 }

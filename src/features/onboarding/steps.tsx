@@ -13,7 +13,7 @@ import { emptyHolding, finalizeHolding, HoldingForm, type HoldingDraft } from '@
 import { GOAL_KINDS } from '@/features/goals';
 import { HOLDING_ICON } from '@/features/holdingFields';
 import { emptyLiability, finalizeLiability, LIABILITY_TYPES, LiabilityForm, type LiabilityDraft } from '@/features/LiabilityForm';
-import { captureSupported } from '@/native/spendCapture';
+import { captureDisabledInBuild, captureSources, captureSupported } from '@/native/spendCapture';
 import { BackfillPanel, useCapturePermissions } from '@/features/captureUi';
 import { Donut, Legend, SegmentBar } from '@/ui/charts';
 import { haptic } from '@/ui/haptics';
@@ -574,9 +574,10 @@ export function SecurityStep({ appLock, onSetPin, biometric, setBiometric, canBi
 export function AutoTrackStep() {
   const t = useTheme();
   const { native, sms, notif } = useCapturePermissions();
+  const sources = captureSources();
   if (!captureSupported() || !native)
     return (
-      <Q title="Track spends automatically" sub={Platform.OS === 'android' ? 'This build doesn’t include the capture module.' : 'Automatic tracking needs the Android app.'}>
+      <Q title="Track spends automatically" sub={captureDisabledInBuild() ? 'Auto-tracking is off in this version so it installs without Play Protect blocking it.' : Platform.OS === 'android' ? 'This build doesn’t include the capture module.' : 'Automatic tracking needs the Android app.'}>
         <Card style={{ gap: 8 }}>
           <Txt>📱 On Android, Dhan reads bank SMS and GPay/PhonePe/Paytm notifications on the phone itself — nothing is uploaded.</Txt>
           <Txt>📥 Here you can add spends with the + button or import a bank statement CSV from the Spend tab.</Txt>
@@ -586,7 +587,8 @@ export function AutoTrackStep() {
   return (
     <Q title="Track spends automatically" sub="Dhan reads bank alerts on this phone with on-device AI. Nothing is uploaded, and OTPs are ignored.">
       <Card style={{ gap: space.md }}>
-        <Row justify="space-between">
+        {sources.sms ? (
+          <Row justify="space-between">
           <View style={{ flex: 1 }}>
             <Txt variant="h3">💬 Bank SMS</Txt>
             <Txt variant="small" dim>
@@ -594,8 +596,10 @@ export function AutoTrackStep() {
             </Txt>
           </View>
           {sms ? <Badge label="Allowed" tone="good" /> : <Button small title="Allow" onPress={() => native.requestSmsPermission()} />}
-        </Row>
-        <Row justify="space-between">
+          </Row>
+        ) : null}
+        {sources.notifications ? (
+          <Row justify="space-between">
           <View style={{ flex: 1 }}>
             <Txt variant="h3">🔔 Payment apps</Txt>
             <Txt variant="small" dim>
@@ -603,7 +607,8 @@ export function AutoTrackStep() {
             </Txt>
           </View>
           {notif ? <Badge label="Allowed" tone="good" /> : <Button small kind="secondary" title="Open settings" onPress={() => native.openNotificationAccessSettings()} />}
-        </Row>
+          </Row>
+        ) : null}
       </Card>
       {sms ? (
         <Animated.View entering={FadeInDown}>

@@ -30,7 +30,12 @@ The web preview uses `localStorage` in place of SQLite and SecureStore, so treat
 
 ## Install the ready-made APK
 
-Download `dhan-v1.0.0.apk` from the repo's **Releases** page. On the phone, allow *Install unknown apps* for your browser or file manager, then open the APK. It is signed with a dedicated release key, so future releases install as updates.
+Download the latest `dhan-v*.apk` from the repo's **Releases** page. On the phone, allow *Install unknown apps* for your browser or file manager, then open the APK. Every release is signed with the same release key, so new versions install as updates.
+
+**About Play Protect.** In India, Google Play Protect blocks apps installed from a browser or file manager if they can read SMS or notifications ("App blocked to protect your device"). Auto spend capture needs both, so:
+- **v1.0.1 and later release APKs ship with auto-capture off.** They install normally. Everything else works, and spends are added by hand or by CSV import.
+- **To get auto-capture**, build with the `preview` profile (below) and install over USB/Wi-Fi with `adb install`, which Play Protect doesn't block. Alternatively, turn off *Play Store → Play Protect → Scan apps with Play Protect* while installing.
+- `eas build -p android --profile preview-nocapture` reproduces the release APK. It sets `CAPTURE_SMS=false` and `CAPTURE_NOTIFICATIONS=false`, and the app hides the capture options it doesn't have.
 
 ## Build the Android APK (sideload)
 

@@ -23,6 +23,27 @@ class SpendCaptureModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("SpendCapture")
 
+    // Which capture sources this build ships with (the config plugin can strip them at build time).
+    Constant("smsCaptureAvailable") {
+      val c = appContext.reactContext ?: return@Constant false
+      try {
+        c.packageManager.getPackageInfo(c.packageName, PackageManager.GET_PERMISSIONS)
+          .requestedPermissions?.contains(Manifest.permission.RECEIVE_SMS) == true
+      } catch (e: Exception) {
+        false
+      }
+    }
+
+    Constant("notificationCaptureAvailable") {
+      val c = appContext.reactContext ?: return@Constant false
+      try {
+        c.packageManager.getServiceInfo(ComponentName(c, PaymentNotificationListener::class.java), 0)
+        true
+      } catch (e: PackageManager.NameNotFoundException) {
+        false
+      }
+    }
+
     AsyncFunction("hasSmsPermission") {
       ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED &&
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED

@@ -5,7 +5,7 @@ import { Alert, Platform, View } from 'react-native';
 import { formatINRShort } from '@/engine/format';
 import { biometricUnlock, clearAppPin, setAppPin } from '@/services/appLock';
 import { ensureNotificationPermission, rescheduleReminders } from '@/services/notifications';
-import { captureSupported } from '@/native/spendCapture';
+import { captureDisabledInBuild, captureSupported } from '@/native/spendCapture';
 import { useApp } from '@/store';
 import { applyPayload, decryptBackup, encryptBackup } from '@/sync/engine';
 import { shareBackupFile, readPickedText } from '@/sync/files';
@@ -107,7 +107,7 @@ export default function Settings() {
 
       <Section title="Automation">
         <Card style={{ paddingVertical: 4 }}>
-          <ListRow icon="🤖" title="Auto-track spends" subtitle={captureSupported() ? (settings.captureSms || settings.captureNotifications ? 'On · SMS & payment apps' : 'Off') : 'Android build only'} onPress={() => router.push('/settings/capture')} />
+          <ListRow icon="🤖" title="Auto-track spends" subtitle={captureSupported() ? (settings.captureSms || settings.captureNotifications ? 'On · SMS & payment apps' : 'Off') : captureDisabledInBuild() ? 'Off in this version' : 'Android build only'} onPress={() => router.push('/settings/capture')} />
           <ListRow icon="📥" title="Import bank statement (CSV)" onPress={() => router.push('/spend/import')} />
         </Card>
         <Card style={{ gap: space.md, marginTop: space.sm }}>

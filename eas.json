@@ -10,6 +10,11 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
+    "preview-nocapture": {
+      "distribution": "internal",
+      "env": { "CAPTURE_SMS": "false", "CAPTURE_NOTIFICATIONS": "false" },
+      "android": { "buildType": "apk" }
+    },
     "playstore": {
       "env": { "CAPTURE_SMS": "false" },
       "android": { "buildType": "app-bundle" }

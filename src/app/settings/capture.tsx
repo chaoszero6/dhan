@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { SUPPORTED_PACKAGES } from '@/engine/spendParse/parse';
-import { captureSupported, type AcceleratorInfo } from '@/native/spendCapture';
+import { captureDisabledInBuild, captureSources, captureSupported, type AcceleratorInfo } from '@/native/spendCapture';
 import { BackfillPanel, useCapturePermissions } from '@/features/captureUi';
 import { useApp } from '@/store';
 import { TextField } from '@/ui/inputs';
@@ -20,6 +20,7 @@ export default function CaptureSettings() {
   const settings = useApp((s) => s.settings);
   const setSettings = useApp((s) => s.setSettings);
   const { native, sms, notif } = useCapturePermissions();
+  const sources = captureSources();
   const [info, setInfo] = useState<AcceleratorInfo | null>(null);
   const [downloading, setDownloading] = useState(false);
 
@@ -34,7 +35,12 @@ export default function CaptureSettings() {
   if (!captureSupported() || !native)
     return (
       <Screen title="Auto-track spends" back>
-        <EmptyState icon="🤖" title="Needs the Android app" detail="Automatic tracking reads bank SMS and payment-app notifications on Android. On this device, add spends manually or import a bank statement CSV." action={{ label: 'Import CSV', onPress: () => router.push('/spend/import') }} />
+        <EmptyState
+          icon="🤖"
+          title={captureDisabledInBuild() ? 'Off in this version' : 'Needs the Android app'}
+          detail={captureDisabledInBuild() ? 'This APK is built without SMS and notification reading, so Google Play Protect lets it install. Add spends with the + button or import a bank statement CSV.' : 'Automatic tracking reads bank SMS and payment-app notifications on Android. On this device, add spends manually or import a bank statement CSV.'}
+          action={{ label: 'Import CSV', onPress: () => router.push('/spend/import') }}
+        />
       </Screen>
     );
 
@@ -42,6 +48,7 @@ export default function CaptureSettings() {
     <Screen title="Auto-track spends" subtitle="On-device only — messages never leave your phone" back>
       <Section title="Sources">
         <Card style={{ gap: space.lg }}>
+          {sources.sms ? (
           <Toggle
             label="Bank SMS"
             detail={sms ? 'Debit/credit alerts from bank sender IDs. OTPs and promos are ignored.' : 'Needs SMS permission'}
@@ -51,6 +58,8 @@ export default function CaptureSettings() {
               await setSettings({ captureSms: v });
             }}
           />
+          ) : null}
+          {sources.notifications ? (
           <Toggle
             label="Payment app notifications"
             detail={notif ? 'GPay, PhonePe, Paytm, CRED, bank apps' : 'Opens Android settings → Notification access → Dhan'}
@@ -64,11 +73,12 @@ export default function CaptureSettings() {
               await setSettings({ captureNotifications: v });
             }}
           />
+          ) : null}
           <Toggle label="Auto-confirm confident matches" detail="Otherwise new spends wait in Review" value={settings.autoConfirmHighConfidence} onChange={(autoConfirmHighConfidence) => setSettings({ autoConfirmHighConfidence })} />
         </Card>
       </Section>
 
-      {sms ? (
+      {sms && sources.sms ? (
         <Section title="Past messages">
           <Txt variant="small" dim style={{ marginBottom: space.md }}>Build your spending history instantly from SMS already on the phone.</Txt>
           <BackfillPanel />

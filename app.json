@@ -42,14 +42,43 @@
         }
       ],
       "expo-sqlite",
-      ["expo-secure-store", { "faceIDPermission": "Unlock Dhan and your document vault with Face ID." }],
-      ["expo-local-authentication", { "faceIDPermission": "Unlock Dhan and your document vault with Face ID." }],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Unlock Dhan and your document vault with Face ID."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock Dhan and your document vault with Face ID."
+        }
+      ],
       "expo-sharing",
       "expo-background-task",
       "expo-web-browser",
-      ["expo-image-picker", { "photosPermission": "Pick document photos to store them in your encrypted vault.", "cameraPermission": "Photograph documents to store them in your encrypted vault." }],
-      ["expo-notifications", { "color": "#257DE0" }],
-      "./modules/spend-capture/app.plugin.js"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick document photos to store them in your encrypted vault.",
+          "cameraPermission": "Photograph documents to store them in your encrypted vault."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#257DE0"
+        }
+      ],
+      "./modules/spend-capture/app.plugin.js",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,

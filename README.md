@@ -28,6 +28,10 @@ npx tsc --noEmit && npx expo lint
 
 The web preview uses `localStorage` in place of SQLite and SecureStore, so treat it as a demo only. Biometrics, screenshot blocking and SMS capture are native-only.
 
+## Install the ready-made APK
+
+Download `dhan-v1.0.0.apk` from the repo's **Releases** page. On the phone, allow *Install unknown apps* for your browser or file manager, then open the APK. It is signed with a dedicated release key, so future releases install as updates.
+
 ## Build the Android APK (sideload)
 
 Auto spend capture uses a custom native module (`modules/spend-capture`), so it needs a development build or an APK. Expo Go can't load it.
@@ -69,7 +73,7 @@ Your own corrections always win: re-categorising a merchant saves a rule that is
   ```
   The training data is synthetic (Indian merchants × SMS/UPI templates). Add your own examples to `data/labelled.csv` (`text,label`), and don't commit personal messages.
 - **Gemma is not downloaded automatically.** Put the URL of a `.litertlm` Gemma build (for example from the `litert-community` Hugging Face org, or one you host) in Settings → Auto-track → *Gemma model URL*. It downloads once, over Wi-Fi only. Gated Hugging Face models need you to accept the licence and host the file yourself.
-- **Native APIs that need checking on a device:** the LiteRT, ML Kit GenAI (beta) and LiteRT-LM APIs were written against their current docs, and the module's Kotlin compiles here. The NPU runtime libraries for Qualcomm/MediaTek come from LiteRT's NPU packages / Play feature delivery. If the NPU doesn't bind, the classifier silently uses GPU or CPU, and Settings shows which one is active.
+- **Device testing is still needed.** The module compiles against LiteRT 2.2.0, ML Kit GenAI Prompt 1.0.0-beta4 and LiteRT-LM 0.16.1, but none of it has run on a phone yet. These versions are pinned because newer LiteRT / LiteRT-LM builds need Kotlin 2.3–2.4, while Expo SDK 58 compiles with Kotlin 2.2. The Qualcomm/MediaTek NPU runtime libraries come from LiteRT's NPU packages / Play feature delivery. If the NPU doesn't bind, the classifier quietly falls back to GPU or CPU, and Settings shows which one is active.
 
 ## Cloud sync setup
 

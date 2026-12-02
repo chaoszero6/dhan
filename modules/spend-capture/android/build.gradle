@@ -26,12 +26,15 @@ dependencies {
   // Tier A: category classifier. CompiledModel picks NPU → GPU → CPU at runtime.
   // NPU on Snapdragon (Qualcomm QNN HTP) and Dimensity (MediaTek NeuroPilot) uses on-device (JIT)
   // compilation of the bundled .tflite — vendor runtimes are delivered by the LiteRT NPU packages.
-  implementation "com.google.ai.edge.litert:litert:2.3.0"
-  implementation "com.google.ai.edge.litert:litert-gpu:2.3.0"
+  // Pinned: litert 2.3+ is built with Kotlin 2.4 metadata; Expo SDK 58 compiles with Kotlin 2.2.
+  // 2.2.0 has the same CompiledModel API (incl. QualcommOptions). No litert-gpu 2.2.0 exists; if GPU
+  // can't bind, OnDeviceAI falls through to CPU.
+  implementation "com.google.ai.edge.litert:litert:2.2.0"
 
   // Tier B (optional): on-device LLM for messages the rules cannot parse.
   //  - Gemini Nano through AICore (Pixel 9+, Galaxy S25+ …). Beta API.
   implementation "com.google.mlkit:genai-prompt:1.0.0-beta4"
   //  - Gemma via LiteRT-LM when Nano is unavailable (model downloaded on demand).
-  implementation "com.google.ai.edge.litertlm:litertlm-android:latest.release"
+  //    Pinned: 0.17+ needs Kotlin 2.3+ (pulls coroutines 1.11 / stdlib 2.4); Expo SDK 58 compiles with Kotlin 2.2.
+  implementation "com.google.ai.edge.litertlm:litertlm-android:0.16.1"
 }

@@ -4,9 +4,19 @@
  * Set CAPTURE_SMS=false when building for the Play Store: SMS permissions and the receiver are stripped
  * (notification capture + CSV import keep working).
  */
-const { withAndroidManifest, AndroidConfig } = require('expo/config-plugins');
+const { withAndroidManifest, withGradleProperties, AndroidConfig } = require('expo/config-plugins');
+
+/** LiteRT 2.2.0 publishes litert and litert-api with the same namespace; AGP 9 rejects that by default. */
+function withLiteRtNamespace(config) {
+  return withGradleProperties(config, (cfg) => {
+    cfg.modResults = cfg.modResults.filter((p) => !(p.type === 'property' && p.key === 'android.uniquePackageNames'));
+    cfg.modResults.push({ type: 'property', key: 'android.uniquePackageNames', value: 'false' });
+    return cfg;
+  });
+}
 
 module.exports = function withSpendCapture(config) {
+  config = withLiteRtNamespace(config);
   return withAndroidManifest(config, (cfg) => {
     const m = cfg.modResults.manifest;
     m.$['xmlns:tools'] = m.$['xmlns:tools'] || 'http://schemas.android.com/tools';

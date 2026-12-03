@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TextInput, View, type KeyboardTypeOptions, type StyleProp, type ViewStyle, type LayoutChangeEvent, type GestureResponderEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { formatINR, formatINRShort, formatNumberIN, parseAmount } from '@/engine/format';
 import { Row, Txt } from './primitives';
@@ -159,12 +159,12 @@ export function Slider({ label, value, min, max, step = 1, onChange, format, sty
         onMoveShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
         onResponderGrant={(e) => {
-          scale.set(withSpring(1.25));
+          scale.set(withTiming(1.25, { duration: 100 }));
           haptic.tap();
           grant(e);
         }}
         onResponderMove={handle}
-        onResponderRelease={() => scale.set(withSpring(1))}
+        onResponderRelease={() => scale.set(withTiming(1, { duration: 100 }))}
         accessibilityRole="adjustable"
         accessibilityLabel={label}
         accessibilityValue={{ min, max, now: value, text: format ? format(value) : undefined }}

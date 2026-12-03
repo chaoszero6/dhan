@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, ZoomIn, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, ZoomIn, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptic } from '@/ui/haptics';
@@ -24,8 +24,8 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const [w, setW] = useState(0);
   const count = state.routes.length;
   const slot = w / count;
-  const ind = useAnimatedStyle(() => ({ width: Math.max(0, slot - 24), transform: [{ translateX: withSpring(state.index * slot + 12, { damping: 18, stiffness: 180 }) }] }));
-  const fabRot = useAnimatedStyle(() => ({ transform: [{ rotate: withTiming(fabOpen ? '45deg' : '0deg', { duration: 200 }) }] }));
+  const ind = useAnimatedStyle(() => ({ width: Math.max(0, slot - 24), transform: [{ translateX: withTiming(state.index * slot + 12, { duration: 180 }) }] }));
+  const fabRot = useAnimatedStyle(() => ({ transform: [{ rotate: withTiming(fabOpen ? '45deg' : '0deg', { duration: 150 }) }] }));
   const quick = [
     { icon: '🧾', label: 'Spend', go: () => router.push('/expense/new') },
     { icon: '💰', label: 'Income', go: () => router.push('/expense/new?kind=income') },
@@ -42,7 +42,7 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
       {fabOpen ? (
         <View style={{ position: 'absolute', right: 20, bottom: insets.bottom + 140, alignItems: 'flex-end', gap: 12 }}>
           {quick.map((q, i) => (
-            <Animated.View key={q.label} entering={ZoomIn.delay(i * 40).springify().damping(14)} exiting={FadeOut.duration(100)}>
+            <Animated.View key={q.label} entering={ZoomIn.duration(150).delay(i * 20)} exiting={FadeOut.duration(100)}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -103,7 +103,7 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 }
 
 function TabIcon({ icon, focused }: { icon: string; focused: boolean }) {
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: withSpring(focused ? 1.15 : 1, { damping: 12 }) }, { translateY: withSpring(focused ? -1 : 0) }], opacity: withTiming(focused ? 1 : 0.6) }));
+  const st = useAnimatedStyle(() => ({ transform: [{ scale: withTiming(focused ? 1.15 : 1, { duration: 150 }) }, { translateY: withTiming(focused ? -1 : 0, { duration: 150 }) }], opacity: withTiming(focused ? 1 : 0.6, { duration: 150 }) }));
   return <Animated.Text style={[{ fontSize: 20 }, st]}>{icon}</Animated.Text>;
 }
 

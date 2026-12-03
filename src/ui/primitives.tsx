@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, LinearTransition } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, LinearTransition } from 'react-native-reanimated';
 
 import { font, radius, space, useTheme } from './theme';
 import { haptic } from './haptics';
@@ -48,8 +48,8 @@ export function Pressy({ children, onPress, style, disabled, haptics = true, sca
     <Pressable
       {...rest}
       disabled={disabled}
-      onPressIn={() => s.set(withSpring(scaleTo, { damping: 20, stiffness: 400 }))}
-      onPressOut={() => s.set(withSpring(1, { damping: 14, stiffness: 300 }))}
+      onPressIn={() => s.set(withTiming(scaleTo, { duration: 80 }))}
+      onPressOut={() => s.set(withTiming(1, { duration: 120 }))}
       onPress={(e) => {
         if (haptics) haptic.tap();
         onPress?.(e);
@@ -79,7 +79,7 @@ export function Chip({ label, selected, onPress, icon, style }: { label: string;
   const t = useTheme();
   return (
     <Pressy onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} scaleTo={0.94}>
-      <Animated.View layout={LinearTransition.springify()} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, minHeight: 40, borderRadius: radius.pill, backgroundColor: selected ? t.primary : t.surfaceAlt, borderWidth: 1, borderColor: selected ? t.primary : t.border }, style]}>
+      <Animated.View layout={LinearTransition.duration(150)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, minHeight: 40, borderRadius: radius.pill, backgroundColor: selected ? t.primary : t.surfaceAlt, borderWidth: 1, borderColor: selected ? t.primary : t.border }, style]}>
         {icon ? <Text style={{ fontSize: 15 }}>{icon}</Text> : null}
         <Text style={{ color: selected ? t.primaryText : t.text, fontWeight: '600', fontSize: 14 }}>{label}</Text>
       </Animated.View>
@@ -104,7 +104,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   const idx = Math.max(0, options.findIndex((o) => o.value === value));
   const w = useSharedValue(0);
   const x = useSharedValue(0);
-  const thumb = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: withTiming(x.value, { duration: 220 }) }] }));
+  const thumb = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: withTiming(x.value, { duration: 150 }) }] }));
   return (
     <View
       style={{ flexDirection: 'row', backgroundColor: t.surfaceAlt, borderRadius: radius.pill, padding: 4 }}
@@ -136,7 +136,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 
 export function Toggle({ value, onChange, label, detail }: { value: boolean; onChange: (v: boolean) => void; label: string; detail?: string }) {
   const t = useTheme();
-  const st = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(value ? 20 : 0, { damping: 15 }) }] }));
+  const st = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(value ? 20 : 0, { duration: 150 }) }] }));
   return (
     <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} onPress={() => { haptic.tap(); onChange(!value); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
       <View style={{ flex: 1 }}>

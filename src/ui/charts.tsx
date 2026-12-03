@@ -43,7 +43,7 @@ export function Donut({ data, size = 200, thickness = 22, selected, onSelect, ce
   useEffect(() => {
     if (reduce) return;
     progress.set(0);
-    progress.set(withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }));
+    progress.set(withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) }));
   }, [sig, progress, reduce]);
   const fulls = data.map((d) => (total > 0 ? (d.value / total) * c : 0));
   const segs = data.map((d, i) => ({ ...d, start: fulls.slice(0, i).reduce((a, b) => a + b, 0), len: Math.max(0, fulls[i] - gap) }));
@@ -84,7 +84,7 @@ export function Ring({ pct, size = 88, thickness = 9, color, children }: { pct: 
   const c = 2 * Math.PI * r;
   const p = useSharedValue(reduce ? pct : 0);
   useEffect(() => {
-    p.set(reduce ? pct : withDelay(150, withTiming(Math.max(0, Math.min(100, pct)), { duration: 1000, easing: Easing.out(Easing.cubic) })));
+    p.set(reduce ? pct : withTiming(Math.max(0, Math.min(100, pct)), { duration: 200, easing: Easing.out(Easing.cubic) }));
   }, [pct, p, reduce]);
   const ap = useAnimatedProps(() => ({ strokeDashoffset: c * (1 - p.value / 100) }));
   return (
@@ -152,7 +152,7 @@ export function LineChart({ series, labels, height = 200, formatY = formatINRSho
   useEffect(() => {
     if (reduce || !w) return;
     draw.set(0);
-    draw.set(withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
+    draw.set(withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) }));
   }, [sig, draw, reduce, w]);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * maxV);
   const pick = (lx: number) => {
@@ -259,7 +259,7 @@ function Bar({ h, color, delay, dim }: { h: number; color: string; delay: number
   const reduce = useReducedMotion();
   const v = useSharedValue(reduce ? h : 0);
   useEffect(() => {
-    v.set(reduce ? h : withDelay(delay, withTiming(h, { duration: 700, easing: Easing.out(Easing.cubic) })));
+    v.set(reduce ? h : withDelay(Math.min(delay, 60), withTiming(h, { duration: 160, easing: Easing.out(Easing.cubic) })));
   }, [h, delay, v, reduce]);
   const st = useAnimatedStyle(() => ({ height: v.value }));
   return <Animated.View style={[{ width: '100%', maxWidth: 24, backgroundColor: color, borderTopLeftRadius: 4, borderTopRightRadius: 4, opacity: dim ? 0.35 : 1 }, st]} />;
@@ -310,7 +310,7 @@ function GrowSeg({ flex, color }: { flex: number; color: string }) {
   const reduce = useReducedMotion();
   const f = useSharedValue(reduce ? flex : 0.0001);
   useEffect(() => {
-    f.set(reduce ? flex : withTiming(flex, { duration: 700, easing: Easing.out(Easing.cubic) }));
+    f.set(reduce ? flex : withTiming(flex, { duration: 200, easing: Easing.out(Easing.cubic) }));
   }, [flex, f, reduce]);
   const st = useAnimatedStyle(() => ({ flex: f.value }));
   return <Animated.View style={[{ backgroundColor: color }, st]} />;

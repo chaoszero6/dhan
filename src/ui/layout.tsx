@@ -96,11 +96,11 @@ export function Sheet({ visible, onClose, title, children, footer }: { visible: 
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       {visible ? (
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-          <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay }]}>
+          <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(120)} style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay }]}>
             <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
           </Animated.View>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <Animated.View entering={SlideInDown.springify().damping(20).stiffness(180)} exiting={SlideOutDown.duration(220)} style={{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: height * 0.9, paddingBottom: insets.bottom + space.md, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+            <Animated.View entering={SlideInDown.duration(200)} exiting={SlideOutDown.duration(150)} style={{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: height * 0.9, paddingBottom: insets.bottom + space.md, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
               <View style={{ alignItems: 'center', paddingTop: 10 }}>
                 <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.surfacePressed }} />
               </View>
@@ -122,7 +122,7 @@ export function Sheet({ visible, onClose, title, children, footer }: { visible: 
 
 export function EmptyState({ icon, title, detail, action }: { icon: string; title: string; detail: string; action?: { label: string; onPress: () => void } }) {
   return (
-    <Animated.View entering={FadeIn.duration(400)} style={{ alignItems: 'center', paddingVertical: space.xxl, gap: space.sm }}>
+    <Animated.View entering={FadeIn.duration(150)} style={{ alignItems: 'center', paddingVertical: space.xxl, gap: space.sm }}>
       <Txt style={{ fontSize: 48 }}>{icon}</Txt>
       <Txt variant="h3" style={{ textAlign: 'center' }}>{title}</Txt>
       <Txt dim style={{ textAlign: 'center', maxWidth: 300 }}>{detail}</Txt>
@@ -191,7 +191,7 @@ function Toast({ msg, onDone }: { msg: ToastMsg; onDone: () => void }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Animated.View entering={SlideInDown.springify().damping(18)} exiting={FadeOut} style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 96, alignItems: 'center' }} pointerEvents="box-none">
+    <Animated.View entering={SlideInDown.duration(180)} exiting={FadeOut.duration(120)} style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 96, alignItems: 'center' }} pointerEvents="box-none">
       <Row style={{ backgroundColor: t.text, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 16, maxWidth: 520, width: '100%' }} justify="space-between">
         <Txt color={t.bg} style={{ flex: 1, fontWeight: '600' }}>{msg.text}</Txt>
         {msg.action ? (
@@ -216,7 +216,7 @@ function Toast({ msg, onDone }: { msg: ToastMsg; onDone: () => void }) {
 export function Reveal({ show, children }: { show: boolean; children: ReactNode }) {
   const o = useSharedValue(show ? 1 : 0);
   useEffect(() => {
-    o.set(withTiming(show ? 1 : 0, { duration: 300 }));
+    o.set(withTiming(show ? 1 : 0, { duration: 180 }));
   }, [show, o]);
   const st = useAnimatedStyle(() => ({ opacity: o.value, transform: [{ translateY: (1 - o.value) * 10 }] }));
   return <Animated.View style={st}>{children}</Animated.View>;

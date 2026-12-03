@@ -84,7 +84,7 @@ export default function ExpenseEditor() {
         {isIncome ? (
           <ChipGroup options={INCOME_SOURCES.map((s) => ({ value: s.value, label: s.label, icon: s.icon }))} value={incomeSource} onChange={setIncomeSource} />
         ) : (
-          <Animated.View entering={FadeIn} style={{ gap: space.sm }}>
+          <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.sm }}>
             <Txt variant="small" dim style={{ fontWeight: '600' }}>Category</Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {visibleCats.map((c) => (

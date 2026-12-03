@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { haptic } from './haptics';
 import { Txt } from './primitives';
@@ -19,7 +19,7 @@ export function PinPad({ length = 6, onComplete, error, busy, extraKey, title, s
   useEffect(() => {
     if (error) {
       haptic.warn();
-      shake.set(withSequence(withTiming(-10, { duration: 50 }), withTiming(10, { duration: 50 }), withTiming(-8, { duration: 50 }), withTiming(8, { duration: 50 }), withTiming(0, { duration: 50 })));
+      shake.set(withSequence(withTiming(-10, { duration: 35 }), withTiming(10, { duration: 35 }), withTiming(-8, { duration: 35 }), withTiming(8, { duration: 35 }), withTiming(0, { duration: 35 })));
     }
   }, [error, shake]);
   const st = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
@@ -28,7 +28,7 @@ export function PinPad({ length = 6, onComplete, error, busy, extraKey, title, s
     haptic.tap();
     const next = (pin + d).slice(0, length);
     setPin(next);
-    if (next.length === length) setTimeout(() => onComplete(next), 120);
+    if (next.length === length) setTimeout(() => onComplete(next), 60);
   };
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', extraKey ? 'x' : '', '0', '<'];
   return (
@@ -65,6 +65,6 @@ export function PinPad({ length = 6, onComplete, error, busy, extraKey, title, s
 }
 
 function Dot({ filled, color, border }: { filled: boolean; color: string; border: string }) {
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: withSpring(filled ? 1.15 : 1, { damping: 10 }) }], backgroundColor: filled ? color : 'transparent' }));
+  const st = useAnimatedStyle(() => ({ transform: [{ scale: withTiming(filled ? 1.15 : 1, { duration: 100 }) }], backgroundColor: filled ? color : 'transparent' }));
   return <Animated.View style={[{ width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: filled ? color : border }, st]} />;
 }

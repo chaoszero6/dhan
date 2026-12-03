@@ -60,18 +60,18 @@ export default function Advisor() {
       </FadeUp>
 
       {result ? (
-        <Animated.View entering={FadeInDown.springify().damping(18)} layout={LinearTransition}>
+        <Animated.View entering={FadeInDown.duration(180)} layout={LinearTransition.duration(150)}>
           <Section title={`Plan for ${formatINR(result.amount)}${result.isMonthly ? '/month' : ''}`} style={{ marginTop: space.xl }}>
             {/* stacked overview */}
             <View style={{ flexDirection: 'row', height: 14, gap: 2, borderRadius: 4, overflow: 'hidden', marginBottom: 6 }}>
               {result.items.map((it, i) => (
-                <Animated.View key={i} entering={FadeIn.delay(i * 120)} style={{ flex: it.amount, backgroundColor: colorFor(i) }} />
+                <Animated.View key={i} entering={FadeIn.duration(150).delay(Math.min(i, 4) * 20)} style={{ flex: it.amount, backgroundColor: colorFor(i) }} />
               ))}
             </View>
             <Legend items={result.items.map((it, i) => ({ label: it.title, color: colorFor(i), value: `${Math.round((it.amount / result.amount) * 100)}%` }))} />
             <View style={{ height: space.md }} />
             {result.items.map((it, i) => (
-              <Animated.View key={i} entering={FadeInDown.delay(150 + i * 120).springify().damping(16)}>
+              <Animated.View key={i} entering={FadeInDown.duration(180).delay(Math.min(i, 4) * 20)}>
                 <Card style={{ marginBottom: space.sm }}>
                   <Row align="flex-start">
                     <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colorFor(i) }} />

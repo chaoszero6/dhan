@@ -26,12 +26,17 @@ export default function HoldingEditor() {
     return monthly ? { ...d, meta: { ...d.meta, monthlyAmount: Number(monthly) } } : d;
   });
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/portfolio'));
   const save = async () => {
     if (!draft) return;
-    await upsert('holdings', finalizeHolding(draft));
+    try {
+      await upsert('holdings', finalizeHolding(draft));
+    } catch (e) {
+      return toast(`Couldn’t save: ${(e as Error).message}`);
+    }
     haptic.success();
     toast(existing ? 'Updated' : `${draft.name} added`);
-    router.back();
+    close();
   };
 
   if (!draft)
@@ -43,7 +48,7 @@ export default function HoldingEditor() {
 
   return (
     <Screen title={existing ? existing.name : `New ${HOLDING_LABEL[draft.type]}`} back>
-      <Animated.View entering={FadeIn} exiting={FadeOut}>
+      <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)}>
         <Row style={{ marginBottom: space.lg }}>
           <Txt style={{ fontSize: 32 }}>{HOLDING_ICON[draft.type]}</Txt>
           <Txt dim>{HOLDING_LABEL[draft.type]}</Txt>
@@ -59,7 +64,7 @@ export default function HoldingEditor() {
                 await remove('holdings', existing.id);
                 haptic.warn();
                 toast(`${existing.name} deleted`, { label: 'Undo', onPress: () => upsert('holdings', { ...existing, deletedAt: null }) });
-                router.back();
+                close();
               }}
             />
           ) : null}

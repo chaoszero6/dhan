@@ -28,7 +28,7 @@ export function TypePicker({ onPick }: { onPick: (t: HoldingType) => void }) {
   return (
     <View style={{ gap: space.lg }}>
       {HOLDING_GROUPS.map((g, gi) => (
-        <Animated.View key={g.title} entering={FadeInDown.delay(gi * 60)}>
+        <Animated.View key={g.title} entering={FadeInDown.duration(180).delay(Math.min(gi, 4) * 20)}>
           <Txt variant="small" dim style={{ fontWeight: '700', marginBottom: 8 }}>{g.title.toUpperCase()}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {g.types.map((ty) => (
@@ -80,7 +80,7 @@ export function HoldingForm({ draft, onChange, compact }: { draft: HoldingDraft;
     <View style={{ gap: space.md }}>
       <TextField label="Name" value={draft.name} onChange={(name) => onChange({ ...draft, name })} placeholder={HOLDING_LABEL[draft.type]} />
       {fields.map((f) => (
-        <Animated.View key={String(f.key)} entering={FadeIn}>
+        <Animated.View key={String(f.key)} entering={FadeIn.duration(180)}>
           <Field f={f} draft={draft} set={onChange} />
         </Animated.View>
       ))}

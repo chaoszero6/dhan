@@ -65,14 +65,39 @@ export function webdav(cfg: WebDavConfig): SyncProvider {
   };
 }
 
-/** Quick connectivity test: PROPFIND depth 0 on the folder (or its parent if missing). */
-export async function testWebDav(cfg: WebDavConfig): Promise<void> {
-  const base = cfg.url.endsWith('/') ? cfg.url : `${cfg.url}/`;
-  const auth = `Basic ${toB64(new TextEncoder().encode(`${cfg.user}:${cfg.password}`))}`;
-  const r = await fetch(base, { method: 'PROPFIND', headers: { Authorization: auth, Depth: '0' } });
-  if (r.status === 401) throw new Error('Wrong username or app password');
-  if (r.status === 404) return; // folder will be created on first upload
+/** Nextcloud/ownCloud's WebDAV folder for a server address someone typed from the browser bar. */
+export function nextcloudDavUrl(serverUrl: string, user: string): string {
+  const root = serverUrl.trim().replace(/\/+$/, '').replace(/\/(index\.php|apps\/files)(\/.*)?$/, '');
+  return `${root}/remote.php/dav/files/${encodeURIComponent(user.trim())}/Dhan/`;
+}
+
+/**
+ * Connectivity test: PROPFIND depth 0 on the folder. A plain Nextcloud address (the one in the
+ * browser bar) answers 405, so retry with its WebDAV path. Returns the config to save.
+ */
+export async function testWebDav(cfg: WebDavConfig): Promise<WebDavConfig> {
+  const auth = `Basic ${toB64(new TextEncoder().encode(`${cfg.user.trim()}:${cfg.password}`))}`;
+  const probe = async (url: string) => {
+    let r: Response;
+    try {
+      r = await fetch(url, { method: 'PROPFIND', headers: { Authorization: auth, Depth: '0' } });
+    } catch {
+      throw new Error('Can’t reach the server. Check the address and that it’s online.');
+    }
+    if (r.status === 401) throw new Error('Wrong username or app password');
+    return r;
+  };
+  const base = cfg.url.trim().endsWith('/') ? cfg.url.trim() : `${cfg.url.trim()}/`;
+  const r = await probe(base);
+  if (r.ok || r.status === 404) return { ...cfg, user: cfg.user.trim(), url: base }; // 404: folder is created on first upload
+  if (!base.includes('/remote.php/') && [405, 301, 302, 200].includes(r.status)) {
+    const dav = nextcloudDavUrl(base, cfg.user);
+    const r2 = await probe(dav);
+    if (r2.ok || r2.status === 404) return { ...cfg, user: cfg.user.trim(), url: dav };
+    await check(r2, 'Connect');
+  }
   await check(r, 'Connect');
+  return cfg;
 }
 
 // ---------------- OAuth helpers (Google Drive, OneDrive) ----------------

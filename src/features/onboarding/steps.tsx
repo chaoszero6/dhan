@@ -32,11 +32,11 @@ export interface StepProps {
 export function Q({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
   return (
     <View style={{ gap: space.lg }}>
-      <Animated.View entering={FadeInDown.duration(380)} style={{ gap: 6 }}>
+      <Animated.View entering={FadeInDown.duration(180)} style={{ gap: 6 }}>
         <Txt variant="h1">{title}</Txt>
         {sub ? <Txt dim>{sub}</Txt> : null}
       </Animated.View>
-      <Animated.View entering={FadeInDown.delay(120).duration(380)} style={{ gap: space.lg }}>
+      <Animated.View entering={FadeInDown.delay(30).duration(180)} style={{ gap: space.lg }}>
         {children}
       </Animated.View>
     </View>
@@ -81,18 +81,18 @@ export function Welcome() {
   ];
   return (
     <View style={{ gap: space.xl, paddingTop: space.xl }}>
-      <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignItems: 'center' }}>
+      <Animated.View entering={ZoomIn.duration(200)} style={{ alignItems: 'center' }}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
           <Txt style={{ fontSize: 52 }}>🪷</Txt>
         </View>
       </Animated.View>
-      <Animated.View entering={FadeInUp.delay(150)} style={{ alignItems: 'center', gap: 6 }}>
+      <Animated.View entering={FadeInUp.duration(180).delay(30)} style={{ alignItems: 'center', gap: 6 }}>
         <Txt variant="hero">Dhan</Txt>
         <Txt dim style={{ textAlign: 'center' }}>Your money, organised — savings, loans, spends and a plan to grow.</Txt>
       </Animated.View>
       <View style={{ gap: space.md }}>
         {points.map(([icon, title, body], i) => (
-          <Animated.View key={title} entering={FadeInDown.delay(300 + i * 110).springify().damping(16)}>
+          <Animated.View key={title} entering={FadeInDown.duration(180).delay(40 + i * 20)}>
             <Row align="flex-start" gap={14}>
               <Txt style={{ fontSize: 24 }}>{icon}</Txt>
               <View style={{ flex: 1 }}>
@@ -122,7 +122,7 @@ export function About({ d, set }: StepProps) {
       <Segmented options={[{ value: 'single', label: 'Single' }, { value: 'married', label: 'Married' }]} value={d.maritalStatus} onChange={(maritalStatus) => set({ maritalStatus })} />
       <Stepper label="Children" value={d.kids.length} min={0} max={6} onChange={(n) => set({ kids: n > d.kids.length ? [...d.kids, ...Array(n - d.kids.length).fill(5)] : d.kids.slice(0, n) })} />
       {d.kids.length ? (
-        <Animated.View entering={FadeIn} layout={LinearTransition} style={{ gap: 8 }}>
+        <Animated.View entering={FadeIn.duration(180)} layout={LinearTransition.duration(150)} style={{ gap: 8 }}>
           {d.kids.map((age, i) => (
             <Slider key={i} label={`Child ${i + 1} age`} value={age} min={0} max={25} onChange={(v) => set({ kids: d.kids.map((k, j) => (j === i ? v : k)) })} format={(v) => `${v} yrs`} />
           ))}
@@ -180,7 +180,7 @@ export function IncomeStep({ d, set }: StepProps) {
           <Chip label="Help me choose" icon="🤔" selected={help} onPress={() => setHelp(!help)} />
         </Row>
         {help ? (
-          <Animated.View entering={FadeInDown.springify()}>
+          <Animated.View entering={FadeInDown.duration(180)}>
             <Card style={{ backgroundColor: t.primarySoft, borderColor: 'transparent' }}>
               <Txt>
                 With ₹1.5L in 80C and ₹25k health insurance, the <Txt style={{ fontWeight: '800' }}>{cmp.better} regime</Txt> saves about {formatINR(cmp.saving)} a year (new: {formatINR(cmp.new.totalTax)} · old: {formatINR(cmp.old.totalTax)}).
@@ -277,13 +277,13 @@ export function OwnStep({ d, set }: StepProps) {
         ))}
       </View>
       {d.holdings.length ? (
-        <Animated.View layout={LinearTransition} style={{ gap: 8 }}>
+        <Animated.View layout={LinearTransition.duration(150)} style={{ gap: 8 }}>
           <Row justify="space-between">
             <Label>Added ({d.holdings.length})</Label>
             <Txt variant="h3">{formatINRShort(total)}</Txt>
           </Row>
           {d.holdings.map((h, i) => (
-            <Animated.View key={i} entering={FadeInDown} layout={LinearTransition}>
+            <Animated.View key={i} entering={FadeInDown.duration(180)} layout={LinearTransition.duration(150)}>
               <Pressy onPress={() => setEditing(i)}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
                   <Txt style={{ fontSize: 20 }}>{HOLDING_ICON[h.type]}</Txt>
@@ -331,11 +331,11 @@ export function OweStep({ d, set }: StepProps) {
         ))}
       </View>
       {d.liabilities.length ? (
-        <Animated.View layout={LinearTransition} style={{ gap: 8 }}>
+        <Animated.View layout={LinearTransition.duration(150)} style={{ gap: 8 }}>
           {d.liabilities.map((l, i) => {
             const f = finalizeLiability(l);
             return (
-              <Animated.View key={i} entering={FadeInDown} layout={LinearTransition}>
+              <Animated.View key={i} entering={FadeInDown.duration(180)} layout={LinearTransition.duration(150)}>
                 <Pressy onPress={() => setEditing(i)}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
                     <Txt style={{ fontSize: 20 }}>{LIABILITY_TYPES.find((x) => x.value === l.type)?.icon}</Txt>
@@ -401,7 +401,7 @@ export function ProtectStep({ d, set }: StepProps) {
       <Card style={{ gap: space.md }}>
         <Toggle label="🛡️ I have term life insurance" detail={needTerm ? `Suggested cover: ${formatINRShort(annual * 10)}–${formatINRShort(annual * 15)}` : 'Needed if anyone depends on your income'} value={d.term.has} onChange={(has) => set({ term: { ...d.term, has, cover: d.term.cover || (has ? annual * 10 : 0) } })} />
         {d.term.has ? (
-          <Animated.View entering={FadeIn} style={{ gap: space.md }}>
+          <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.md }}>
             <AmountField label="Cover (sum assured)" value={d.term.cover} onChange={(cover) => set({ term: { ...d.term, cover } })} />
             <AmountField label="Yearly premium" value={d.term.premium} onChange={(premium) => set({ term: { ...d.term, premium } })} />
           </Animated.View>
@@ -410,7 +410,7 @@ export function ProtectStep({ d, set }: StepProps) {
       <Card style={{ gap: space.md }}>
         <Toggle label="🏥 I have health insurance" detail="Your own policy, not only employer cover" value={d.health.has} onChange={(has) => set({ health: { ...d.health, has, cover: d.health.cover || (has ? 500000 : 0) } })} />
         {d.health.has ? (
-          <Animated.View entering={FadeIn} style={{ gap: space.md }}>
+          <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.md }}>
             <AmountField label="Cover" value={d.health.cover} onChange={(cover) => set({ health: { ...d.health, cover } })} />
             <AmountField label="Yearly premium" value={d.health.premium} onChange={(premium) => set({ health: { ...d.health, premium } })} />
             <Toggle label="Family floater" value={d.health.family} onChange={(family) => set({ health: { ...d.health, family } })} />
@@ -451,7 +451,7 @@ export function GoalsStep({ d, set }: StepProps) {
         const fut = inflate(g.targetToday, g.inflationPct, g.years);
         const patch = (p: Partial<typeof g>) => set({ goals: d.goals.map((x, j) => (j === i ? { ...x, ...p } : x)) });
         return (
-          <Animated.View key={g.kind + i} entering={FadeInDown.springify().damping(16)} layout={LinearTransition}>
+          <Animated.View key={g.kind + i} entering={FadeInDown.duration(180)} layout={LinearTransition.duration(150)}>
             <Card style={{ gap: space.md }}>
               <Txt variant="h3">
                 {k?.icon} {g.name}
@@ -478,7 +478,7 @@ export function RiskStep({ d, set }: StepProps) {
   return (
     <Q title="How do you feel about risk?" sub="Five quick questions. Your answers shape your ideal investment mix.">
       {RISK_QUIZ.map((q, qi) => (
-        <Animated.View key={qi} entering={FadeInDown.delay(qi * 80)} style={{ gap: 8 }}>
+        <Animated.View key={qi} entering={FadeInDown.duration(180).delay(Math.min(qi, 4) * 20)} style={{ gap: 8 }}>
           <Txt variant="h3">
             {qi + 1}. {q.q}
           </Txt>
@@ -531,7 +531,7 @@ export function SecurityStep({ appLock, onSetPin, biometric, setBiometric, canBi
   const [err, setErr] = useState<string | null>(null);
   if (phase !== 'idle')
     return (
-      <Animated.View entering={FadeIn} style={{ paddingTop: space.xl }}>
+      <Animated.View entering={FadeIn.duration(180)} style={{ paddingTop: space.xl }}>
         <PinPad
           key={phase}
           title={phase === 'set' ? 'Choose a 6-digit PIN' : 'Confirm your PIN'}
@@ -611,7 +611,7 @@ export function AutoTrackStep() {
         ) : null}
       </Card>
       {sms ? (
-        <Animated.View entering={FadeInDown}>
+        <Animated.View entering={FadeInDown.duration(180)}>
           <Txt variant="h3" style={{ marginBottom: 8 }}>
             Build your history from past SMS
           </Txt>
@@ -671,7 +671,7 @@ export function ReviewStep({ d, goTo }: { d: OnboardingDraft; goTo: (step: numbe
   return (
     <Q title="Looks right?" sub="Tap any line to change it.">
       {rows.map((r, i) => (
-        <Animated.View key={r.step} entering={FadeInDown.delay(i * 50)}>
+        <Animated.View key={r.step} entering={FadeInDown.duration(180).delay(Math.min(i, 4) * 20)}>
           <Card onPress={() => goTo(r.step)}>
             <Row>
               <Txt style={{ fontSize: 22 }}>{r.icon}</Txt>

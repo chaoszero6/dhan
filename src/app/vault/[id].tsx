@@ -75,7 +75,7 @@ export default function VaultItemScreen() {
   return (
     <Screen title={existing ? title : `New ${tpl.label}`} subtitle={`${tpl.icon} ${tpl.label}`} back right={existing && !editing ? <Button small kind="secondary" title="Edit" onPress={() => setEditing(true)} /> : undefined}>
       {editing ? (
-        <Animated.View entering={FadeIn} style={{ gap: space.md }}>
+        <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.md }}>
           <TextField label="Title" value={title} onChange={setTitle} placeholder={`${tpl.label} – Self`} />
           {tpl.fields.map((f) => (
             <TextField key={f.key} label={f.label} value={payload.fields[f.key] ?? ''} placeholder={f.placeholder} onChange={(v) => setPayload({ ...payload, fields: { ...payload.fields, [f.key]: v } })} />

@@ -4,8 +4,9 @@ import * as Sharing from 'expo-sharing';
 
 import { BACKUP_FILE } from './providers';
 
-export async function shareBackupFile(content: string) {
-  const f = new File(Paths.cache, BACKUP_FILE);
+/** Saves/shares the encrypted backup. Dated name so several backups don't overwrite each other. */
+export async function shareBackupFile(content: string, name: string = BACKUP_FILE) {
+  const f = new File(Paths.cache, name);
   if (f.exists) f.delete();
   f.create();
   f.write(content);

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, withSpring, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ASSET_CLASS_LABEL } from '@/engine/allocation';
@@ -148,7 +148,7 @@ export default function Onboarding() {
 
   const finish = () => {
     router.replace('/');
-    if (d?.syncChoice && d.syncChoice !== 'none') setTimeout(() => router.push('/settings/sync'), 400);
+    if (d?.syncChoice && d.syncChoice !== 'none') setTimeout(() => router.push('/settings/sync'), 150);
   };
 
   if (!d) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
@@ -234,7 +234,7 @@ export default function Onboarding() {
       ) : null}
 
       <ScrollView ref={scroll} contentContainerStyle={{ padding: space.lg, paddingTop: key === 'welcome' ? insets.top + space.xl : space.lg, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
-        <Animated.View key={step} entering={(dir === 1 ? SlideInRight : SlideInLeft).springify().damping(20).mass(0.7)} exiting={(dir === 1 ? SlideOutLeft : SlideOutRight).duration(180)}>
+        <Animated.View key={step} entering={(dir === 1 ? SlideInRight : SlideInLeft).duration(180)} exiting={(dir === 1 ? SlideOutLeft : SlideOutRight).duration(120)}>
           {body}
         </Animated.View>
       </ScrollView>
@@ -243,7 +243,10 @@ export default function Onboarding() {
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingBottom: insets.bottom + space.lg, backgroundColor: t.bg, borderTopWidth: key === 'welcome' || key === 'reveal' ? 0 : 1, borderTopColor: t.border }}>
         <View style={{ maxWidth: 640, width: '100%', alignSelf: 'center' }}>
           {key === 'welcome' ? (
-            <Button title="Let’s begin" onPress={() => go(1)} />
+            <View style={{ gap: space.sm }}>
+              <Button title="Let’s begin" onPress={() => go(1)} />
+              <Button title="Restoring from your old phone?" kind="ghost" onPress={() => router.push('/backup')} />
+            </View>
           ) : key === 'review' ? (
             <Button title={resuming ? 'Save changes' : 'Finish & see my snapshot'} icon="✨" onPress={commit} loading={saving} />
           ) : key === 'reveal' ? (
@@ -260,7 +263,7 @@ export default function Onboarding() {
 function ProgressBar({ pct }: { pct: number }) {
   const t = useTheme();
   const [w, setW] = useState(0);
-  const st = useAnimatedStyle(() => ({ width: withSpring(Math.max(0.04, pct) * w, { damping: 18, stiffness: 140 }) }));
+  const st = useAnimatedStyle(() => ({ width: withTiming(Math.max(0.04, pct) * w, { duration: 180 }) }));
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 6, borderRadius: 3, backgroundColor: t.surfaceAlt, overflow: 'hidden' }}>
       <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: t.primary }, st]} />
@@ -276,7 +279,7 @@ function Reveal({ name }: { name: string }) {
   const alloc = useAllocation(false);
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const h = setTimeout(() => setShow(true), 600);
+    const h = setTimeout(() => setShow(true), 100);
     return () => clearTimeout(h);
   }, []);
   const data = useMemo(() => alloc.slices.filter((s) => s.value > 0).map((s) => ({ key: s.cls, label: ASSET_CLASS_LABEL[s.cls], value: s.value, color: t.series[s.cls] })), [alloc, t]);
@@ -284,13 +287,13 @@ function Reveal({ name }: { name: string }) {
   return (
     <View style={{ gap: space.lg, paddingTop: space.xl }}>
       <Confetti show={show} width={Math.min(width, 640)} height={700} />
-      <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 4 }}>
+      <Animated.View entering={FadeInDown.duration(180)} style={{ gap: 4 }}>
         <Txt variant="small" dim>
           {name ? `All set, ${name} 🎉` : 'All set 🎉'}
         </Txt>
         <Txt variant="h1">Your money snapshot</Txt>
       </Animated.View>
-      <Animated.View entering={ZoomIn.delay(200).springify().damping(14)}>
+      <Animated.View entering={ZoomIn.duration(200)}>
         <Card style={{ backgroundColor: t.primary, borderColor: 'transparent' }}>
           <Txt variant="small" color="rgba(255,255,255,0.8)">
             Net worth
@@ -302,7 +305,7 @@ function Reveal({ name }: { name: string }) {
         </Card>
       </Animated.View>
       {data.length ? (
-        <Animated.View entering={FadeInDown.delay(500)}>
+        <Animated.View entering={FadeInDown.duration(180).delay(40)}>
           <Card style={{ alignItems: 'center', gap: space.md }}>
             <Txt variant="h3" style={{ alignSelf: 'flex-start' }}>
               Where your money is
@@ -312,7 +315,7 @@ function Reveal({ name }: { name: string }) {
           </Card>
         </Animated.View>
       ) : null}
-      <Animated.View entering={FadeInDown.delay(800)}>
+      <Animated.View entering={FadeInDown.duration(180).delay(60)}>
         <Card>
           <Row gap={space.lg}>
             <Ring pct={health.total} size={92} color={color}>
@@ -327,13 +330,13 @@ function Reveal({ name }: { name: string }) {
           </Row>
         </Card>
       </Animated.View>
-      <Animated.View entering={FadeIn.delay(1000)}>
+      <Animated.View entering={FadeIn.duration(150).delay(80)}>
         <Txt variant="h3" style={{ marginBottom: 8 }}>
           Your next 3 steps
         </Txt>
       </Animated.View>
       {actions.slice(0, 3).map((a, i) => (
-        <Animated.View key={a.id} entering={SlideInRight.delay(1100 + i * 160).springify().damping(16)} exiting={FadeOut}>
+        <Animated.View key={a.id} entering={SlideInRight.duration(180).delay(80 + i * 20)} exiting={FadeOut.duration(120)}>
           <View style={{ flexDirection: 'row', gap: 12, padding: space.md, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
             <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
               <Txt variant="small" color={t.primary} style={{ fontWeight: '800' }}>

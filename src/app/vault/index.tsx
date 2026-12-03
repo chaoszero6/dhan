@@ -42,7 +42,7 @@ export default function VaultHome() {
   if (phase === 'setup' || phase === 'confirm')
     return (
       <Screen back scroll={false}>
-        <Animated.View entering={FadeIn} style={{ flex: 1, justifyContent: 'center' }}>
+        <Animated.View entering={FadeIn.duration(180)} style={{ flex: 1, justifyContent: 'center' }}>
           <PinPad
             key={phase}
             title={phase === 'setup' ? 'Create a vault PIN' : 'Confirm your PIN'}
@@ -77,7 +77,7 @@ export default function VaultHome() {
     return (
       <Screen back scroll={false}>
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <Animated.View entering={ZoomIn} style={{ alignItems: 'center', marginBottom: 16 }}>
+          <Animated.View entering={ZoomIn.duration(180)} style={{ alignItems: 'center', marginBottom: 16 }}>
             <Txt style={{ fontSize: 40 }}>🔐</Txt>
           </Animated.View>
           <PinPad

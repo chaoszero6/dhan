@@ -64,7 +64,7 @@ export function BackfillPanel({ onDone }: { onDone?: (s: CaptureStats) => void }
         }}
       />
       {stats ? (
-        <Animated.View entering={FadeInDown.springify()}>
+        <Animated.View entering={FadeInDown.duration(180)}>
           <Card style={{ backgroundColor: t.primarySoft, borderColor: 'transparent' }}>
             <Row gap={space.lg}>
               <View>

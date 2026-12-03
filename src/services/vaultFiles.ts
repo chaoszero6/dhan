@@ -23,6 +23,14 @@ export async function deleteBlob(id: string) {
   if (f.exists) f.delete();
 }
 
+/** Ids of every stored attachment blob (for phone-to-phone backups). */
+export async function listBlobIds(): Promise<string[]> {
+  return dir()
+    .list()
+    .filter((e): e is File => e instanceof File && e.name.endsWith('.bin'))
+    .map((f) => f.name.slice(0, -4));
+}
+
 /** Read a picked image as raw bytes. */
 export async function readPickedBytes(uri: string): Promise<Uint8Array> {
   return new File(uri).bytes();

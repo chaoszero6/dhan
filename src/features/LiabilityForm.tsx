@@ -65,7 +65,7 @@ export function LiabilityForm({ draft, onChange, showType = true }: { draft: Lia
         </>
       ) : null}
       {fin.outstanding > 0 ? (
-        <Animated.View entering={FadeIn}>
+        <Animated.View entering={FadeIn.duration(180)}>
           <Card style={{ backgroundColor: cc || fin.ratePct >= 12 ? 'rgba(220,60,61,0.08)' : t.primarySoft }}>
             {cc ? (
               <Txt>⚠ Credit card interest of ~{fin.ratePct}% a year costs you ~{formatINR((fin.outstanding * fin.ratePct) / 1200)} every month. Clear this before investing anywhere.</Txt>

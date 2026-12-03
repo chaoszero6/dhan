@@ -34,7 +34,7 @@ export default function Lock() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 60, alignItems: 'center' }}>
-      <Animated.View entering={FadeIn.duration(500)} style={{ alignItems: 'center', marginBottom: 30 }}>
+      <Animated.View entering={FadeIn.duration(150)} style={{ alignItems: 'center', marginBottom: 30 }}>
         <Txt style={{ fontSize: 44 }}>🪷</Txt>
         <Txt variant="h1">Dhan</Txt>
       </Animated.View>

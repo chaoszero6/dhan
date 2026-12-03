@@ -2,10 +2,11 @@
  * Backup format + sync: snapshot → JSON → AES-GCM (scrypt passphrase) → provider.
  * Sync = download, decrypt, merge per record (last-write-wins, tombstones), upload.
  */
-import { decryptWithPassphrase, encryptWithPassphrase, type EncryptedBlob } from '@/crypto/core';
+import { decryptWithPassphrase, encryptWithPassphrase, fromB64, toB64, type EncryptedBlob } from '@/crypto/core';
 import { getKV, setKV } from '@/db/storage';
 import { secureDelete, secureGet, secureSet } from '@/db/secure';
-import type { BaseRecord } from '@/engine/types';
+import type { AppSettings, BaseRecord } from '@/engine/types';
+import { listBlobIds, readBlob, writeBlob } from '@/services/vaultFiles';
 import { COLLECTIONS, useApp } from '@/store';
 import { compact, mergeAll, type Collections, type MergeStats } from './merge';
 import { gdrive, loadWebDav, onedrive, webdav, type SyncProvider } from './providers';
@@ -19,7 +20,14 @@ export interface BackupPayload {
   profileAt: number;
   rates: unknown;
   vaultHeader?: string | null;
+  /** Preferences that make sense on any phone (file backups only). */
+  settings?: Partial<AppSettings>;
+  /** Vault photo blobs, already sealed with the vault key, base64 (file backups only). */
+  attachments?: Record<string, string>;
 }
+
+/** Settings carried to a new phone. Lock, sync and capture choices are per device and set up again. */
+const PORTABLE_SETTINGS = ['theme', 'shortAmounts', 'reminders', 'dailyNudge', 'reduceMotion', 'autoConfirmHighConfidence', 'smartParsing', 'gemmaUrl'] as const;
 
 const PASS = 'sync.passphrase';
 
@@ -33,7 +41,7 @@ export async function clearSyncPassphrase() {
   await secureDelete(PASS);
 }
 
-export async function buildPayload(): Promise<BackupPayload> {
+export async function buildPayload(opts: { full?: boolean } = {}): Promise<BackupPayload> {
   const s = useApp.getState();
   const collections: Collections = {};
   for (const c of COLLECTIONS) collections[c] = compact(s[c] as BaseRecord[]);
@@ -46,12 +54,23 @@ export async function buildPayload(): Promise<BackupPayload> {
     profileAt: (await getKV<number>('profileAt')) ?? 0,
     rates: s.rates,
     vaultHeader: await secureGet('vault.header'),
+    ...(opts.full ? { settings: Object.fromEntries(PORTABLE_SETTINGS.map((k) => [k, s.settings[k]])) as Partial<AppSettings>, attachments: await collectAttachments() } : {}),
   };
 }
 
-export async function encryptBackup(passphrase: string, onProgress?: (p: number) => void): Promise<string> {
+async function collectAttachments(): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const id of await listBlobIds()) {
+    const b = await readBlob(id);
+    if (b) out[id] = toB64(b);
+  }
+  return out;
+}
+
+/** `full`: a phone-move file — adds portable settings and vault photos. Cloud sync leaves them out. */
+export async function encryptBackup(passphrase: string, onProgress?: (p: number) => void, full = false): Promise<string> {
   onProgress?.(0.1);
-  const blob = await encryptWithPassphrase(passphrase, JSON.stringify(await buildPayload()));
+  const blob = await encryptWithPassphrase(passphrase, JSON.stringify(await buildPayload({ full })));
   onProgress?.(1);
   return JSON.stringify(blob);
 }
@@ -84,12 +103,22 @@ export async function applyPayload(remote: BackupPayload): Promise<{ stats: Merg
   // Vault: items are encrypted with a per-vault key. Adopt the remote vault if we have none; skip if they differ.
   const localHeader = await secureGet('vault.header');
   const remoteCols = { ...remote.collections };
+  let sameVault = !!remote.vaultHeader && remote.vaultHeader === localHeader;
   if (remote.vaultHeader && !localHeader) {
     await secureSet('vault.header', remote.vaultHeader);
-    notes.push('Document vault restored — unlock it with the vault PIN from your other device.');
+    sameVault = true;
+    notes.push('Document vault restored — unlock it with the vault PIN from your old phone.');
   } else if (remote.vaultHeader && localHeader && remote.vaultHeader !== localHeader) {
     delete remoteCols.vaultItems;
-    notes.push('Vault documents were not merged: this phone has a different vault. Photos are never synced.');
+    notes.push('Vault documents were not merged: this phone already has a different vault.');
+  }
+  // Photos are sealed with the vault key, so they only open next to the same vault.
+  if (sameVault && remote.attachments) {
+    for (const [id, b64] of Object.entries(remote.attachments)) await writeBlob(id, fromB64(b64));
+  }
+  if (remote.settings) {
+    const portable = Object.fromEntries(Object.entries(remote.settings).filter(([k, v]) => (PORTABLE_SETTINGS as readonly string[]).includes(k) && v !== undefined));
+    if (Object.keys(portable).length) await s.setSettings(portable as Partial<AppSettings>);
   }
 
   const { merged, stats } = mergeAll(local, remoteCols);

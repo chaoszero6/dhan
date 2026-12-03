@@ -88,7 +88,7 @@ export default function CaptureSettings() {
       <Section title="On-device AI">
         <Card style={{ gap: 10 }}>
           {info ? (
-            <Animated.View entering={FadeIn} style={{ gap: 10 }}>
+            <Animated.View entering={FadeIn.duration(180)} style={{ gap: 10 }}>
               <Row justify="space-between">
                 <Txt>Category classifier</Txt>
                 <Badge label={`LiteRT · ${ENGINE_LABEL[info.classifier]}${info.npuVendor && info.classifier === 'npu' ? ` (${VENDOR[info.npuVendor] ?? info.npuVendor})` : ''}`} tone={info.classifier === 'npu' ? 'good' : info.classifier === 'unavailable' ? 'warning' : undefined} />

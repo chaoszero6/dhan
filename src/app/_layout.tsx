@@ -35,7 +35,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!loaded) return;
     const first = segments[0] as string | undefined;
-    if (!onboarded && first !== 'onboarding') router.replace('/onboarding');
+    if (!onboarded && first !== 'onboarding' && first !== 'backup') router.replace('/onboarding');
     else if (onboarded && locked && first !== 'lock') router.replace('/lock');
   }, [loaded, onboarded, locked, segments]);
 
@@ -60,11 +60,11 @@ export default function RootLayout() {
         <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
         <View style={{ flex: 1, backgroundColor: t.bg }}>
           {loaded ? (
-            <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: t.bg } }}>
+            <Stack screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 200, contentStyle: { backgroundColor: t.bg } }}>
               <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
               <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="lock" options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="expense/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="expense/[id]" options={{ presentation: 'modal', animation: 'fade_from_bottom', animationDuration: 200 }} />
             </Stack>
           ) : null}
         </View>

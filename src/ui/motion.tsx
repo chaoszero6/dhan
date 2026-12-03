@@ -18,17 +18,22 @@ import { useTheme } from './theme';
 
 export { haptic } from './haptics';
 
+/** Motion budget: everything a user waits on finishes within ~200 ms. */
+export const MOTION = { fast: 120, base: 180, max: 200 } as const;
+/** Stagger for list items: 20 ms steps, capped so the last item starts by 80 ms. */
+export const stagger = (i: number) => Math.min(Math.max(i, 0), 4) * 20;
+
 /** Staggered fade-up entrance for list/card children. */
 export function FadeUp({ children, index = 0, style }: { children: ReactNode; index?: number; style?: StyleProp<ViewStyle> }) {
   return (
-    <Animated.View entering={FadeInDown.duration(420).delay(Math.min(index, 10) * 60).springify().damping(18)} style={style}>
+    <Animated.View entering={FadeInDown.duration(MOTION.base).delay(stagger(index))} style={style}>
       {children}
     </Animated.View>
   );
 }
 
 /** Counts up from the previous value to the new one. */
-export function useCountUp(value: number, duration = 900): number {
+export function useCountUp(value: number, duration: number = MOTION.max): number {
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(reduce ? value : 0);
   const from = useRef(reduce ? value : 0);
@@ -80,8 +85,8 @@ function Piece({ i, w, h }: { i: number; w: number; h: number }) {
   const r = useSharedValue(0);
   const x0 = (((i * 73) % 100) / 100) * w;
   useEffect(() => {
-    y.set(withDelay((i % 12) * 40, withTiming(h + 40, { duration: 1600 + (i % 5) * 200, easing: Easing.in(Easing.quad) })));
-    r.set(withTiming(360 * (i % 2 ? 2 : -2), { duration: 2000 }));
+    y.set(withDelay((i % 6) * 15, withTiming(h + 40, { duration: 700 + (i % 5) * 60, easing: Easing.in(Easing.quad) })));
+    r.set(withTiming(360 * (i % 2 ? 2 : -2), { duration: 900 }));
   }, [h, i, r, y]);
   const st = useAnimatedStyle(() => ({ transform: [{ translateX: x0 + Math.sin(y.value / 40) * 18 }, { translateY: y.value }, { rotate: `${r.value}deg` }] }));
   return <Animated.View style={[{ position: 'absolute', width: 8, height: 12, borderRadius: 2, backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length] }, st]} />;
@@ -105,7 +110,7 @@ export function Meter({ pct, color, track, height = 8 }: { pct: number; color: s
   const t = useTheme();
   const w = useSharedValue(0);
   useEffect(() => {
-    w.set(withTiming(Math.max(0, Math.min(100, pct)), { duration: 800, easing: Easing.out(Easing.cubic) }));
+    w.set(withTiming(Math.max(0, Math.min(100, pct)), { duration: MOTION.max, easing: Easing.out(Easing.cubic) }));
   }, [pct, w]);
   const st = useAnimatedStyle(() => ({ width: `${w.value}%` }));
   return (

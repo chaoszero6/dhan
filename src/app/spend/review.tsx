@@ -34,7 +34,7 @@ export default function ReviewInbox() {
             style={{ marginBottom: space.lg }}
           />
           {pending.map((e, i) => (
-            <Animated.View key={e.id} entering={FadeInDown.delay(Math.min(i, 10) * 40)} exiting={FadeOutLeft.duration(250)} layout={LinearTransition.springify()}>
+            <Animated.View key={e.id} entering={FadeInDown.duration(180).delay(Math.min(i, 4) * 20)} exiting={FadeOutLeft.duration(150)} layout={LinearTransition.duration(150)}>
               <Card style={{ marginBottom: space.sm }}>
                 <Row align="flex-start">
                   <View style={{ width: 42, height: 42, borderRadius: radius.md, backgroundColor: t.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>

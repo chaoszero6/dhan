@@ -156,7 +156,7 @@ export default function Dashboard() {
             <Card>
               <Segmented options={[{ value: 'actual', label: 'Your mix' }, { value: 'target', label: 'vs Target' }]} value={view} onChange={setView} />
               {view === 'actual' ? (
-                <Animated.View entering={FadeIn.duration(300)} key="actual">
+                <Animated.View entering={FadeIn.duration(150)} key="actual">
                   <View style={{ marginTop: space.lg }}>
                     <Donut
                       data={donutData}
@@ -165,7 +165,7 @@ export default function Dashboard() {
                       onSelect={(k) => setSel(k as AssetClass | null)}
                       center={
                         selected ? (
-                          <Animated.View entering={FadeIn} key={selected.cls} style={{ alignItems: 'center' }}>
+                          <Animated.View entering={FadeIn.duration(180)} key={selected.cls} style={{ alignItems: 'center' }}>
                             <Txt variant="small" dim style={{ textAlign: 'center' }}>{ASSET_CLASS_LABEL[selected.cls]}</Txt>
                             <Txt variant="h1">{formatPct(selected.pct)}</Txt>
                             <Txt variant="small" dim>{formatINRShort(selected.value)}</Txt>
@@ -184,7 +184,7 @@ export default function Dashboard() {
                   <View style={{ marginTop: space.lg }}>
                     {alloc.slices.map((s) => (
                       <Pressable key={s.cls} onPress={() => setSel(sel === s.cls ? null : s.cls)} accessibilityRole="button" accessibilityLabel={`${ASSET_CLASS_LABEL[s.cls]} ${formatPct(s.pct)}`}>
-                        <Animated.View layout={LinearTransition} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, opacity: sel && sel !== s.cls ? 0.45 : 1 }}>
+                        <Animated.View layout={LinearTransition.duration(150)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, opacity: sel && sel !== s.cls ? 0.45 : 1 }}>
                           <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: t.series[s.cls] }} />
                           <Txt style={{ flex: 1 }}>{ASSET_CLASS_LABEL[s.cls]}</Txt>
                           <Txt dim style={{ fontVariant: ['tabular-nums'] }}>{formatINRShort(s.value)}</Txt>
@@ -194,7 +194,7 @@ export default function Dashboard() {
                     ))}
                   </View>
                   {selected ? (
-                    <Animated.View entering={FadeInDown.springify().damping(18)} style={{ marginTop: space.md, padding: space.md, backgroundColor: t.surfaceAlt, borderRadius: radius.md, gap: 8 }}>
+                    <Animated.View entering={FadeInDown.duration(180)} style={{ marginTop: space.md, padding: space.md, backgroundColor: t.surfaceAlt, borderRadius: radius.md, gap: 8 }}>
                       <Txt variant="small" dim style={{ fontWeight: '700' }}>INSIDE {ASSET_CLASS_LABEL[selected.cls].toUpperCase()}</Txt>
                       {selected.holdings.map((h) => (
                         <Pressable key={`${h.id}${h.name}`} onPress={() => router.push(`/holding/${h.id}`)}>
@@ -217,7 +217,7 @@ export default function Dashboard() {
                   ) : null}
                 </Animated.View>
               ) : (
-                <Animated.View entering={FadeIn.duration(300)} key="target" style={{ marginTop: space.lg, gap: 14 }}>
+                <Animated.View entering={FadeIn.duration(150)} key="target" style={{ marginTop: space.lg, gap: 14 }}>
                   <Txt variant="small" dim>Financial assets only (excludes property, chits & lending). Target is set from your age and risk profile.</Txt>
                   {state.drift.map((d) => (
                     <View key={d.cls} style={{ gap: 6 }}>
@@ -280,7 +280,7 @@ export default function Dashboard() {
         <Section title="Coming up">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 20 }}>
             {upcoming.map((u, i) => (
-              <Animated.View key={u.id} entering={FadeInDown.delay(i * 50)}>
+              <Animated.View key={u.id} entering={FadeInDown.duration(180).delay(Math.min(i, 4) * 20)}>
                 <View style={{ width: 150, backgroundColor: t.surface, borderRadius: radius.lg, padding: space.md, borderWidth: 1, borderColor: t.border }}>
                   <Txt style={{ fontSize: 20 }}>{u.icon}</Txt>
                   <Txt variant="tiny" dim style={{ marginTop: 6 }}>{u.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Txt>

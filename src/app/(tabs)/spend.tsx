@@ -56,7 +56,7 @@ export default function Spend() {
         <Pressy onPress={() => setMonth(shiftMonth(month, -1))} accessibilityLabel="Previous month">
           <Txt variant="h2" style={{ paddingHorizontal: 12 }}>‹</Txt>
         </Pressy>
-        <Animated.View key={month} entering={FadeIn}>
+        <Animated.View key={month} entering={FadeIn.duration(180)}>
           <Txt variant="h3">{monthLabel(month)}</Txt>
         </Animated.View>
         <Pressy onPress={() => !isCurrent && setMonth(shiftMonth(month, 1))} disabled={isCurrent} accessibilityLabel="Next month">
@@ -187,7 +187,7 @@ export default function Spend() {
         ) : (
           <Card padded={false} style={{ paddingHorizontal: space.lg }}>
             {monthItems.slice(0, 60).map((e, i) => (
-              <Animated.View key={e.id} entering={FadeInDown.delay(Math.min(i, 12) * 25)} exiting={FadeOut} layout={LinearTransition}>
+              <Animated.View key={e.id} entering={FadeInDown.duration(180).delay(Math.min(i, 4) * 20)} exiting={FadeOut.duration(120)} layout={LinearTransition.duration(150)}>
                 <Pressable
                   onPress={() => router.push(`/expense/${e.id}`)}
                   onLongPress={async () => {

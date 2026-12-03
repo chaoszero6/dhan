@@ -55,7 +55,7 @@ export default function Portfolio() {
       <View style={{ height: space.lg }} />
 
       {tab === 'assets' ? (
-        <Animated.View entering={FadeIn} key="a">
+        <Animated.View entering={FadeIn.duration(180)} key="a">
           {holdings.length === 0 ? (
             <EmptyState icon="💼" title="Track what you own" detail="Bank balance, SIPs, stocks, gold schemes, chits, PF, PPF, property — all in one place." action={{ label: 'Add first asset', onPress: () => router.push('/holding/new') }} />
           ) : (
@@ -80,7 +80,7 @@ export default function Portfolio() {
                 <Section key={g.title} title={g.title} style={{ marginTop: space.xl, marginBottom: 0 }}>
                   <Card padded={false} style={{ paddingHorizontal: space.lg }}>
                     {g.items.map((h, i) => (
-                      <Animated.View key={h.id} entering={FadeInDown.delay(gi * 40 + i * 30)} layout={LinearTransition}>
+                      <Animated.View key={h.id} entering={FadeInDown.duration(180).delay(Math.min(gi + i, 4) * 20)} layout={LinearTransition.duration(150)}>
                         <ListRow
                           icon={HOLDING_ICON[h.type]}
                           color={t.surfaceAlt}
@@ -109,7 +109,7 @@ export default function Portfolio() {
       ) : null}
 
       {tab === 'loans' ? (
-        <Animated.View entering={FadeIn} key="l">
+        <Animated.View entering={FadeIn.duration(180)} key="l">
           {liabilities.length === 0 ? (
             <EmptyState icon="🎉" title="No loans recorded" detail="Add home, car, personal loans or card dues to see total interest and prepayment savings." action={{ label: 'Add a loan', onPress: () => router.push('/liability/new') }} />
           ) : (
@@ -168,7 +168,7 @@ export default function Portfolio() {
       ) : null}
 
       {tab === 'cover' ? (
-        <Animated.View entering={FadeIn} key="c">
+        <Animated.View entering={FadeIn.duration(180)} key="c">
           <Card style={{ marginBottom: space.md }}>
             <Txt variant="h3">Protection check</Txt>
             <View style={{ marginTop: 10, gap: 10 }}>

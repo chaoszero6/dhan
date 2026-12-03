@@ -45,7 +45,7 @@ function Result({ label, value, text, rows, summary, tone }: { label: string; va
         </View>
       ) : null}
       {summary ? (
-        <Animated.View key={summary} entering={FadeIn.duration(300)}>
+        <Animated.View key={summary} entering={FadeIn.duration(150)}>
           <Txt style={{ marginTop: space.md }}>💡 {summary}</Txt>
         </Animated.View>
       ) : null}
@@ -294,7 +294,7 @@ export function LoanCalc({ kind }: { kind: 'home' | 'car' | 'personal' }) {
         <AmountSlider label="Extra every month" value={extraMonthly} onChange={setExtraMonthly} min={0} max={Math.max(20000, e)} step={1000} />
         <Segmented options={[{ value: 'reduceTenure', label: 'Reduce tenure' }, { value: 'reduceEmi', label: 'Reduce EMI' }]} value={mode} onChange={setMode} />
         {hasPrepay ? (
-          <Animated.View entering={FadeIn}>
+          <Animated.View entering={FadeIn.duration(180)}>
             <Row gap={space.md}>
               <View style={{ flex: 1 }}>
                 <Txt variant="small" dim>Interest saved</Txt>

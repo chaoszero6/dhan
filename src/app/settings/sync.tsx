@@ -48,8 +48,9 @@ export default function SyncSettings() {
       if (provider === 'webdav') {
         if (!url.startsWith('https://') && !url.startsWith('http://')) return toast('Enter the full folder URL');
         setStage('Testing connection…');
-        await testWebDav({ url, user, password: pw });
-        await saveWebDav({ url, user, password: pw });
+        const ok = await testWebDav({ url, user, password: pw });
+        setUrl(ok.url);
+        await saveWebDav(ok);
       } else if (provider === 'gdrive' || provider === 'onedrive') {
         if (!clientId) return toast('Paste your OAuth client ID first');
         await connectOAuth(provider, clientId.trim());
@@ -99,13 +100,13 @@ export default function SyncSettings() {
           }}
         />
         {provider === 'webdav' ? (
-          <Animated.View entering={FadeIn} style={{ gap: space.md, marginTop: space.lg }}>
-            <TextField label="Folder URL" value={url} onChange={setUrl} placeholder="https://cloud.example.com/remote.php/dav/files/you/Dhan/" keyboardType="url" />
+          <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.md, marginTop: space.lg }}>
+            <TextField label="Folder URL" value={url} onChange={setUrl} placeholder="https://cloud.example.com  (Nextcloud address is fine)" keyboardType="url" />
             <TextField label="Username" value={user} onChange={setUser} />
             <TextField label="App password" value={pw} onChange={setPw} secure hint="Nextcloud → Settings → Security → Create new app password" />
           </Animated.View>
         ) : provider === 'gdrive' || provider === 'onedrive' ? (
-          <Animated.View entering={FadeIn} style={{ gap: space.md, marginTop: space.lg }}>
+          <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.md, marginTop: space.lg }}>
             <TextField label={provider === 'gdrive' ? 'Google OAuth client ID (Android)' : 'Azure application (client) ID'} value={clientId} onChange={setClientId} />
             <Txt variant="small" dim>
               {provider === 'gdrive'

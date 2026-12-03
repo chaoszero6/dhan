@@ -69,7 +69,7 @@ export default function ImportCsv() {
       {!txns ? (
         <EmptyState icon="📄" title="Pick a CSV file" detail="Download the account statement as CSV/Excel-CSV. Everything is read on your phone — nothing is uploaded." action={{ label: 'Choose file', onPress: pick }} />
       ) : (
-        <Animated.View entering={FadeIn} style={{ gap: space.md }}>
+        <Animated.View entering={FadeIn.duration(180)} style={{ gap: space.md }}>
           <Card>
             <Txt variant="h3">{name}</Txt>
             <Txt dim>{debits.length} spends · {txns.length - debits.length} credits (credits are skipped)</Txt>

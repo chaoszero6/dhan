@@ -1,16 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { formatINRShort } from '@/engine/format';
 import { biometricUnlock, clearAppPin, setAppPin } from '@/services/appLock';
 import { ensureNotificationPermission, rescheduleReminders } from '@/services/notifications';
 import { captureDisabledInBuild, captureSupported } from '@/native/spendCapture';
 import { useApp } from '@/store';
-import { applyPayload, decryptBackup, encryptBackup } from '@/sync/engine';
-import { shareBackupFile, readPickedText } from '@/sync/files';
 import { haptic } from '@/ui/haptics';
-import { TextField } from '@/ui/inputs';
 import { ListRow, Screen, Section, Sheet, useToast } from '@/ui/layout';
 import { PinPad } from '@/ui/PinPad';
 import { Button, Card, Segmented, Toggle, Txt } from '@/ui/primitives';
@@ -30,33 +27,7 @@ export default function Settings() {
   const [pinSheet, setPinSheet] = useState<'set' | 'confirm' | null>(null);
   const [firstPin, setFirstPin] = useState('');
   const [pinErr, setPinErr] = useState<string | null>(null);
-  const [backup, setBackup] = useState<'export' | 'import' | null>(null);
-  const [pass, setPass] = useState('');
-  const [busy, setBusy] = useState(false);
 
-  const runBackup = async () => {
-    if (pass.length < 8) return toast('Use at least 8 characters');
-    setBusy(true);
-    try {
-      if (backup === 'export') {
-        await shareBackupFile(await encryptBackup(pass));
-        toast('Encrypted backup ready');
-      } else {
-        const text = await readPickedText();
-        if (!text) return;
-        const r = await applyPayload(await decryptBackup(pass, text));
-        toast(`Restored: ${r.stats.added} new, ${r.stats.updated} updated`);
-        r.notes.forEach((n) => toast(n));
-      }
-      haptic.success();
-      setBackup(null);
-      setPass('');
-    } catch (e) {
-      toast((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Screen title="Settings" back>
@@ -137,8 +108,7 @@ export default function Settings() {
       <Section title="Backup & sync">
         <Card style={{ paddingVertical: 4 }}>
           <ListRow icon="☁️" title="Cloud sync" subtitle={settings.syncProvider === 'none' ? 'Off — Nextcloud, Google Drive, OneDrive' : `${settings.syncProvider}${settings.lastSyncAt ? ` · last ${new Date(settings.lastSyncAt).toLocaleString('en-IN')}` : ''}`} onPress={() => router.push('/settings/sync')} />
-          <ListRow icon="📤" title="Export encrypted backup" subtitle="A .enc file only your passphrase can open" onPress={() => setBackup('export')} />
-          <ListRow icon="📥" title="Restore from backup" subtitle="Merges with what’s on this phone" onPress={() => setBackup('import')} />
+          <ListRow icon="📲" title="Backup & restore" subtitle="Move everything to a new phone with one encrypted file" onPress={() => router.push('/backup')} />
         </Card>
       </Section>
 
@@ -183,14 +153,6 @@ export default function Settings() {
         />
       </Sheet>
 
-      <Sheet visible={!!backup} onClose={() => setBackup(null)} title={backup === 'export' ? 'Export backup' : 'Restore backup'}>
-        <View style={{ gap: space.md }}>
-          <Txt dim>{backup === 'export' ? 'Choose a passphrase. You’ll need it to restore — it cannot be recovered.' : 'Enter the passphrase used when the backup was made, then pick the file.'}</Txt>
-          <TextField label="Passphrase" value={pass} onChange={setPass} secure />
-          <Button title={busy ? 'Working…' : backup === 'export' ? 'Encrypt & share' : 'Choose file & restore'} onPress={runBackup} disabled={busy} />
-          <Txt variant="tiny" faint>Encrypted with AES-256-GCM; key derived with scrypt. Vault photos are not included.</Txt>
-        </View>
-      </Sheet>
     </Screen>
   );
 }

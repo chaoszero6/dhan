@@ -223,13 +223,7 @@ export default function Onboarding() {
             )}
           </Row>
           <ProgressBar pct={progress} />
-          <Row gap={4} style={{ flexWrap: 'wrap' }}>
-            {sections.map((sec) => (
-              <Txt key={sec} variant="tiny" color={sec === STEPS[step].section ? t.primary : t.textFaint} style={{ fontWeight: sec === STEPS[step].section ? '800' : '500', marginRight: 8 }}>
-                {sec}
-              </Txt>
-            ))}
-          </Row>
+          <SectionTabs sections={sections} active={STEPS[step].section} />
         </View>
       ) : null}
 
@@ -257,6 +251,36 @@ export default function Onboarding() {
         </View>
       </View>
     </KeyboardAvoidingView>
+  );
+}
+
+/** One line of section names; scrolls sideways (never wraps) and keeps the current one in view. */
+function SectionTabs({ sections, active }: { sections: string[]; active: string }) {
+  const t = useTheme();
+  const ref = useRef<ScrollViewInstance>(null);
+  const xs = useRef<Record<string, number>>({});
+  useEffect(() => {
+    const x = xs.current[active];
+    if (x !== undefined) ref.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
+  }, [active]);
+  return (
+    <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: space.lg }} style={{ flexGrow: 0 }}>
+      {sections.map((sec) => (
+        <Txt
+          key={sec}
+          variant="tiny"
+          numberOfLines={1}
+          onLayout={(e) => {
+            xs.current[sec] = e.nativeEvent.layout.x;
+            if (sec === active) ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
+          }}
+          color={sec === active ? t.primary : t.textFaint}
+          style={{ fontWeight: sec === active ? '800' : '500' }}
+        >
+          {sec}
+        </Txt>
+      ))}
+    </ScrollView>
   );
 }
 

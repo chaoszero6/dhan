@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { CATEGORIES, monthKey, shiftMonth, tierSplit } from '@/engine/budget';
 import { formatINR } from '@/engine/format';
+import { SegmentBar } from '@/ui/charts';
 import { useApp, useLive } from '@/store';
 import { monthLabel, useMonthReports } from '@/store/derived';
 import { haptic } from '@/ui/haptics';
@@ -35,19 +36,51 @@ export default function Budgets() {
 
   return (
     <Screen title="Budgets" subtitle={`Based on ${formatINR(income)} monthly income`} back>
-      <Section title="Your split">
-        <Card>
+      <Section title="How to divide your income">
+        <Card style={{ gap: space.sm }}>
+          <Txt variant="small" dim>
+            Every spend goes into one of three buckets. Pick what share of your income each bucket should get — the Spend tab then shows how you’re doing and warns you when “Wants” run over.
+          </Txt>
+          <SegmentBar
+            parts={[
+              { label: `Needs ${split.need}%`, value: split.need, color: t.seriesList[0] },
+              { label: `Wants ${split.want}%`, value: split.want, color: t.seriesList[1] },
+              { label: `Savings ${split.save}%`, value: split.save, color: t.seriesList[5] },
+            ]}
+          />
+          {(
+            [
+              { key: 'need', color: t.seriesList[0], name: 'Needs', eg: 'must pay — rent, groceries, EMI, bills, school fees, medical' },
+              { key: 'want', color: t.seriesList[1], name: 'Wants', eg: 'nice to have — eating out, Swiggy/Zomato, shopping, OTT, trips' },
+              { key: 'save', color: t.seriesList[5], name: 'Savings', eg: 'money you keep — SIP, chit, gold scheme, RD' },
+            ] as const
+          ).map((b) => (
+            <Row key={b.key} align="flex-start" gap={8}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, marginTop: 5, backgroundColor: b.color }} />
+              <Txt variant="small" style={{ flex: 1 }}>
+                <Txt variant="small" style={{ fontWeight: '700' }}>
+                  {b.name} {split[b.key]}% · {formatINR((split[b.key] / 100) * income)}
+                </Txt>
+                {'\n'}
+                <Txt variant="tiny" faint>
+                  {b.eg}
+                </Txt>
+              </Txt>
+            </Row>
+          ))}
           <Slider label="Needs" value={split.need} min={20} max={85} step={5} onChange={setNeed} format={(v) => `${v}% · ${formatINR((v / 100) * income)}`} />
           <Slider label="Savings" value={split.save} min={5} max={60} step={5} onChange={setSave} format={(v) => `${v}% · ${formatINR((v / 100) * income)}`} />
-          <Txt dim style={{ marginTop: 8 }}>Wants: {split.want}% · {formatINR((split.want / 100) * income)}</Txt>
-          <Txt variant="small" faint style={{ marginTop: 6 }}>
-            Suggested for your income: {suggested.need}/{suggested.want}/{suggested.save}. Indian “needs” often exceed 50% at lower incomes — the split adapts.
+          <Txt variant="tiny" faint>
+            Wants get whatever is left. Suggested for {formatINR(income)}/month: Needs {suggested.need}% · Wants {suggested.want}% · Savings {suggested.save}%. At lower incomes rent and groceries take a bigger share, so the suggestion expects less saving.
           </Txt>
-          <Button title="Save split" small style={{ marginTop: 12, alignSelf: 'flex-start' }} onPress={async () => { await setProfile({ budgetSplit: split }); haptic.success(); toast('Split saved'); }} />
+          <Row gap={8} style={{ marginTop: 4 }}>
+            <Button title="Save" small onPress={async () => { await setProfile({ budgetSplit: split }); haptic.success(); toast('Split saved'); }} />
+            {split.need !== suggested.need || split.save !== suggested.save ? <Button title="Use suggested" small kind="ghost" onPress={() => setSplit(suggested)} /> : null}
+          </Row>
         </Card>
       </Section>
-      <Section title="Category limits">
-        <Txt variant="small" dim style={{ marginBottom: space.md }}>Average of {reports.slice(0, 3).map((r) => monthLabel(r.month)).join(', ')} shown as a hint. Set 0 to remove a limit.</Txt>
+      <Section title="Spending limit per category (optional)">
+        <Txt variant="small" dim style={{ marginBottom: space.md }}>Cap a category, e.g. Food delivery ₹3,000 a month — you’ll see a progress bar and get warned when you cross it. Leave at 0 for no limit.{reports.slice(0, 3).some((r) => r.total > 0) ? ` “You usually spend” is your average for ${reports.slice(0, 3).map((r) => monthLabel(r.month)).join(', ')}.` : ''}</Txt>
         {CATEGORIES.filter((c) => c.bucket !== 'save').map((c) => {
           const b = budgets.find((x) => x.category === c.key);
           const a = avg.get(c.key) ?? 0;
